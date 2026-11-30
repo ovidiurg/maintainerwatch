@@ -665,23 +665,32 @@ def enrich_impact(
     updated = 0
     with make_client(cfg) as client:
         for row in rows:
-            if not row["version"]:
-                continue
-            impact = depsdev.fetch_dependents(
-                client, row["system"], row["name"], row["version"]
-            )
-            if impact is None:
-                continue
-            db.upsert_impact(
-                conn,
-                [(
-                    row["system"], row["name"], row["version"],
-                    impact["dependent_count"], impact["direct_dependent_count"],
-                    impact["indirect_dependent_count"], "deps.dev",
-                    datetime.now(timezone.utc).isoformat(),
-                )],
-            )
-            updated += 1
+            candidates = conn.execute(
+                """SELECT version FROM versions
+                   WHERE system=? AND name=? AND published_at IS NOT NULL
+                   ORDER BY published_at DESC LIMIT 8""",
+                (row["system"], row["name"]),
+            ).fetchall()
+            for candidate in candidates:
+                version = candidate["version"]
+                if not version:
+                    continue
+                impact = depsdev.fetch_dependents(
+                    client, row["system"], row["name"], version
+                )
+                if impact is None:
+                    continue
+                db.upsert_impact(
+                    conn,
+                    [(
+                        row["system"], row["name"], version,
+                        impact["dependent_count"], impact["direct_dependent_count"],
+                        impact["indirect_dependent_count"], "deps.dev",
+                        datetime.now(timezone.utc).isoformat(),
+                    )],
+                )
+                updated += 1
+                break
     conn.close()
     return {"requested": len(rows), "updated": updated}
 

@@ -7,22 +7,22 @@ preview, not a live malware verdict feed.
 
 ### Dataset and model
 
-- Expanded and republished `snapshot-20261123`: **20,593 scored packages**
-  - 9,555 npm, 7,649 PyPI, 2,650 crates, 601 Maven, 138 GitHub
+- Expanded and republished `snapshot-20261123`: **20,594 scored packages**
+  - 9,555 npm, 7,650 PyPI, 2,650 crates, 601 Maven, 138 GitHub
 - Model **0.5.3**; app **0.4.23**
-- 2,540,499 versions, 1,634,382 commits, 42,129 maintainers, 11,277 OSV
-  records, 73,712 dependency edges
-- Risk bands: **23 high, 7,407 medium, 13,163 low**
+- 2,540,566 versions, 1,634,382 commits, 42,129 maintainers, 11,279 OSV
+  records, 73,713 dependency edges
+- Risk bands: **23 high, 7,376 medium, 13,195 low**
 - 13 high-band packages are MAL/deps.dev-confirmed; ten remain review cases
-- deps.dev impact rows: 18,320; deps.dev findings: 20,447; Scorecard scores:
+- deps.dev impact rows: 20,280; deps.dev findings: 20,448; Scorecard scores:
   13,247; OSV ranges missing: 0
 
 ### Index and CI
 
 - Compact index updated with the top three signals per package.
-- Public index: `maintainerwatch-index.json` (5.2 MB, 20,593 records).
+- Public index: `maintainerwatch-index.json` (5.5 MB, 20,594 records).
 - Current index checksum:
-  `cbb271b619a379fe036b02ddf5956a08a2d3538c1c6a6bb1913926545c97468c`.
+  `5f651aab1d9c77a935cf868c40cebeb61d3f07d20106d0a50b9acb285ed13da1`.
 - Added the public package lookup and first-10-minutes page on Pages.
 - Added `mw lookup PACKAGE --system SYSTEM` for the public index without ingest.
 - Added expiring waivers for `scan-diff` and the GitHub Action.
@@ -33,6 +33,8 @@ preview, not a live malware verdict feed.
 - Added `mw team-report` for static repository/team review.
 - Added Codeberg/Gitea, self-hosted GitLab and Heptapod repository adapters,
   plus npm shorthand normalization.
+- Added deps.dev impact fallback to previous package versions and ingested
+  `agent-framework` for current-state context.
 - Enriched all new medium/high packages and the remaining new low packages
   with GitHub, deps.dev impact/findings and recent commit context where available.
 
