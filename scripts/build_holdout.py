@@ -12,6 +12,8 @@ import sqlite3
 from collections import defaultdict
 from pathlib import Path
 
+from mw.osv_match import affected
+
 ROOT = Path(__file__).resolve().parents[1]
 PREVIOUS = (
     "validation/v1", "validation/v3", "validation/v4", "validation/v5",
@@ -66,15 +68,17 @@ def extract_labels(rows: list[dict], latest: dict[tuple[str, str], str]) -> list
         record_id = row.get("id") or row.get("incident_id")
         published = row.get("published") or row.get("disclosure_date") or ""
         ecosystem = row.get("ecosystem")
-        affected = row.get("affected") or []
+        entries = row.get("affected") or []
         if ecosystem not in {"npm", "PyPI"}:
             continue
         system = "npm" if ecosystem == "npm" else "pypi"
-        for item in affected:
+        for item in entries:
             package = (item.get("package") or {}).get("name") if "package" in item else item.get("name")
             versions = set(item.get("versions") or [])
             key = (system, package)
-            if not package or key not in latest or latest[key] not in versions:
+            if not package or key not in latest:
+                continue
+            if not affected(json.dumps([item], sort_keys=True), system, package, latest[key]):
                 continue
             candidate = {
                 "incident_id": f"holdout-{record_id}-{package}",

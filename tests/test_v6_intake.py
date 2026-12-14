@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load(name: str, relative: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / relative)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+INTAKE = _load("intake_v6_labels", "scripts/intake_v6_labels.py")
+HOLDOUT = _load("build_holdout", "scripts/build_holdout.py")
+
+
+def _range_entry(events):
+    return {
+        "package": {"name": "pkg", "ecosystem": "npm"},
+        "ranges": [{"type": "SEMVER", "events": events}],
+    }
+
+
+def test_range_only_entry_matches_current_version():
+    entry = _range_entry([{"introduced": "0"}])
+    assert entry["package"]["name"] == "pkg"
+    assert INTAKE.matches_current_version(entry, "npm", "pkg", "0.0.1") is True
+
+
+def test_range_entry_stops_at_fixed_version():
+    entry = _range_entry([{"introduced": "0"}, {"fixed": "0.0.1"}])
+    assert INTAKE.matches_current_version(entry, "npm", "pkg", "0.0.1") is False
+
+
+def test_explicit_versions_entry():
+    entry = {"package": {"name": "pkg", "ecosystem": "npm"}, "versions": ["1.0.0"]}
+    assert INTAKE.matches_current_version(entry, "npm", "pkg", "1.0.0") is True
+    assert INTAKE.matches_current_version(entry, "npm", "pkg", "1.0.1") is False
+
+
+def test_holdout_extracts_range_only_label():
+    rows = [{
+        "id": "MAL-2026-21427",
+        "published": "2026-12-07T18:22:14Z",
+        "ecosystem": "npm",
+        "affected": [_range_entry([{"introduced": "0"}])],
+    }]
+    labels = HOLDOUT.extract_labels(rows, {("npm", "pkg"): "0.0.1"})
+    assert len(labels) == 1
+    assert labels[0]["package"] == "pkg"
+    assert labels[0]["affected_versions"] == []
+
+
+def test_holdout_skips_package_at_fixed_version():
+    rows = [{
+        "id": "MAL-2026-21427",
+        "published": "2026-12-07T18:22:14Z",
+        "ecosystem": "npm",
+        "affected": [_range_entry([{"introduced": "0"}, {"fixed": "0.0.1"}])],
+    }]
+    assert HOLDOUT.extract_labels(rows, {("npm", "pkg"): "0.0.1"}) == []

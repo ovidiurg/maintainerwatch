@@ -10,6 +10,8 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+from mw.osv_match import affected
+
 ROOT = Path(__file__).resolve().parents[1]
 OSV = "https://osv-vulnerabilities.storage.googleapis.com"
 PREVIOUS = (
@@ -31,11 +33,15 @@ def prior_keys() -> set[tuple[str, str]]:
             path = ROOT / directory / name
             if path.exists():
                 keys.update(
-                    (row.get("system"), row.get("package"))
+                    (row.get("system"), row.get("package").lower())
                     for row in load_jsonl(path)
                     if row.get("package")
                 )
     return keys
+
+
+def matches_current_version(entry: dict, system: str, package: str, version: str) -> bool:
+    return affected(json.dumps([entry], sort_keys=True), system, package, version)
 
 
 def download(url: str, path: Path) -> None:
@@ -52,7 +58,7 @@ def latest_versions(db: Path) -> dict[tuple[str, str], str]:
     for system, name, version, published in conn.execute(
         "SELECT system, name, version, published_at FROM versions"
     ):
-        key = (system, name)
+        key = (system, name.lower())
         if key not in latest or (published or "") > latest[key][1]:
             latest[key] = (version, published or "")
     conn.close()
@@ -97,13 +103,13 @@ def main() -> None:
                     continue
                 if (record.get("published") or "") < since:
                     continue
-                for affected in record.get("affected") or []:
-                    package = (affected.get("package") or {}).get("name")
+                for entry in record.get("affected") or []:
+                    package = (entry.get("package") or {}).get("name")
                     system = "npm" if ecosystem == "npm" else "pypi"
-                    key = (system, package)
+                    key = (system, (package or "").lower())
                     if not package or key in previous or key not in latest:
                         continue
-                    if latest[key] in (affected.get("versions") or []):
+                    if matches_current_version(entry, system, package, latest[key]):
                         selected.append(record)
                         break
     out = Path(args.out)
