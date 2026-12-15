@@ -59,6 +59,7 @@ ci-publish-index:
 team-report:
 	$(PYTHON) -m mw.cli team-report --root . --index dist/maintainerwatch-index.json --out data/team-report.html
 
+demo-db:
 	$(PYTHON) scripts/build_demo_db.py
 
 high-band-review:

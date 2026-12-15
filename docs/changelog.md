@@ -3,6 +3,37 @@
 Public data/model/index changes for MaintainerWatch. The dataset is a research
 preview, not a live malware verdict feed.
 
+## 2026-12-15
+
+### Dataset and model
+
+- Republished `snapshot-20261215`: **20,594 scored packages**
+  - 9,555 npm, 7,650 PyPI, 2,650 crates, 601 Maven, 138 GitHub
+- Model **0.5.3**; app **0.4.23**
+- 2,586,167 versions, 1,634,382 commits, 42,450 maintainers, 12,508 OSV
+  records, 73,742 dependency edges
+- OSV affected ranges complete after the monthly backfill (0 missing)
+- Risk bands: **20 high, 7,177 medium, 13,397 low**
+- 12 high-band packages are MAL/deps.dev-confirmed; eight remain review cases.
+  `pypi/loro` entered the high band on maintainer/commit evidence, while
+  `caniuse-api`, `@c1-ease/commerce`, `libbz2-rs-sys` and `proc-macro-error`
+  left it.
+- A new MAL advisory (`MAL-2026-21427`) is matched to
+  `npm/49-stream-deutsch-kino-johu` through an OSV range and sets `osv_risk`
+  to 1.0; the package remains medium at 27.1 because signal coverage is low.
+
+### Index and CI
+
+- Compact index: `maintainerwatch-index.json` (20,594 records).
+- Current index checksum:
+  `4a917ce365b3988cc45d6123a4ba8c6959dd02b82d5f7e24d819ea4230d9c3e4`.
+- Demo database rebuilt: 2,019 packages.
+
+### Validation
+
+- Weekly v6 intake now honors OSV ranges; `MAL-2026-21427` is the first
+  current-state v6 candidate. No v6 metrics until unseen labels accumulate.
+
 ## 2026-11-23
 
 ### Dataset and model

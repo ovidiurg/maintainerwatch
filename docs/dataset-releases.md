@@ -4,7 +4,7 @@ Dataset artifacts are published as GitHub Release assets, not committed to git.
 
 Current snapshot (see [changelog](changelog.md)):
 
-- `snapshot-20261123`
+- `snapshot-20261215`
 - 20,594 scored packages
 - model `0.5.3`
 - JSON with normalized `provider_context`
