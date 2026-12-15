@@ -422,23 +422,23 @@ Authentication: set `GITHUB_TOKEN`, or simply `gh auth login` once — the tool
 falls back to `gh auth token` automatically. GitLab forges use `GITLAB_TOKEN`
 (optional; public projects work without it, subject to rate limits).
 
-## Results (MVP, 23 November 2026 · app 0.4.23 · model 0.5.3)
+## Results (MVP, 15 December 2026 · app 0.4.23 · model 0.5.3)
 
 - 20,594 packages scored: 9,555 npm, 7,650 PyPI, 2,650 crates.io, 601 Maven
   and 138 GitHub repositories. The expansion mixes high-usage packages,
   transitive dependencies and a usage-stratified obscure sample.
-- 2,540,566 versions, 1,634,382 commits, 42,129 maintainers, 17,917 repositories,
-  11,279 OSV records, 73,713 runtime dependency edges (PyPI extras excluded).
+- 2,586,167 versions, 1,634,382 commits, 42,450 maintainers, 17,937 repositories,
+  12,508 OSV records, 73,742 runtime dependency edges (PyPI extras excluded).
 - 2,252 identity links (1,420 high, 162 medium, 670 low confidence).
-- Risk bands: 23 high, 7,376 medium, 13,195 low. OIDC/bot publishers are ignored.
+- Risk bands: 20 high, 7,177 medium, 13,397 low. OIDC/bot publishers are ignored.
 - License metadata is cross-checked across registry, classifier and repository
   sources.
 - Historical snapshots reconstructed from PyPI PEP 658 metadata for 224
   packages; PyPI `publisher_change` uses a capped snapshot value.
 - deps.dev impact enrichment covers 20,280 packages. Top impact: tslib 1.62M
   dependents, inherits 1.33M, function-bind 1.30M, es-errors 1.26M, hasown 1.24M.
-- Highest numerical scores include obscure low-adoption packages (`b.js`, `4a`,
-  `b4`, `b5`, `b7` at 68.0 and `p-resolver`/`p01` at 88.0); they are capped to
+- Highest numerical scores include obscure low-adoption packages (`b.js` 68.3,
+  `p-resolver` 71.2, `4a`/`b4`/`b5`/`b7` 58.8, `p01` 46.2); they are capped to
   medium without behavioural/advisory evidence and remain triage candidates,
   not malware labels. `pypi/langchain-ai` reaches 100 but remains medium
   because its evidence is name-similarity/hygiene, not a confirmed compromise.
@@ -453,17 +453,16 @@ falls back to `gh auth token` automatically. GitLab forges use `GITLAB_TOKEN`
   benign package above 40; the 19-incident sample is still too small to treat
   this as a stable production threshold.
 - External cross-check of the current high band (OSV plus deps.dev) confirms
-  **13 of 23** high-band packages as malicious. The other ten
-  (`@cloudbase/wx-cloud-client-sdk`, `pgpass`, `caniuse-api`,
-  `@apideck/better-ajv-errors`, `p-shells`, `libbz2-rs-sys`, `psycopg-c`,
-  `paste`, `bincode`, `proc-macro-error`) are
+  **12 of 20** high-band packages as malicious. The other eight
+  (`@cloudbase/wx-cloud-client-sdk`, `pgpass`, `@apideck/better-ajv-errors`,
+  `p-shells`, `psycopg-c`, `paste`, `bincode`, `loro`) are
   high-band review cases driven by publisher/continuity or repository evidence
-  without a current-version advisory; see
+  without a current-version malware advisory; see
   [docs/validation/high-band-review.md](docs/validation/high-band-review.md).
   They need review and are a precision warning, not malware labels.
   A same-author release burst had incorrectly promoted `crates/num_threads` to
   high; the high-confidence gate now requires new-author evidence, so it is
-  medium at 51.4 (evidence-only). The seven malicious npm packages do not have
+  medium at 51.4 (evidence-only). The malicious packages do not have
   Sigstore/Rekor provenance, so validation is advisory-based.
 - Validation v2 sample: 328 of 489 known positives at threshold 40 (precision
   0.970, FPR 0.010); 327 at threshold 50. High-band precision is 1.0, but
@@ -472,8 +471,8 @@ falls back to `gh auth token` automatically. GitLab forges use `GITLAB_TOKEN`
 - GitHub enrichment is impact-ranked and bounded: the latest pass covered 90
   repositories and 11,335 commits with a two-page commit window.
   Install-script scanning flags only high-risk npm install scripts.
-- Bulk package ingestion used `--no-github`; SQLite is 1.1 GB and the request
-  cache is 7.2 GB.
+- Bulk package ingestion used `--no-github`; SQLite is 2.0 GB and the request
+  cache is 21 GB.
 - Standard outputs: JSON (with `provider_context`), SPDX 2.3, CycloneDX 1.5 and
   OSV-compatible (`mw export --format json|spdx|cyclonedx|osv`).
 
