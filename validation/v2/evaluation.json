@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-15T23:38:32.126165+00:00",
-  "model_version": "0.5.3",
+  "generated_at": "2026-12-21T14:22:46.685631+00:00",
+  "model_version": "0.5.4",
   "dataset_dir": "validation/v1",
   "split": null,
   "split_date": null,
@@ -16,26 +16,26 @@
     "precision_at_50": 1.0,
     "precision_at_100": 0.99,
     "auc": 0.891,
-    "average_precision": 0.878,
-    "brier_score": 0.1332,
+    "average_precision": 0.877,
+    "brier_score": 0.1345,
     "calibration": [
       {
         "bin": "0-10",
-        "count": 516,
+        "count": 517,
         "mean_score": 6.0,
-        "positive_rate": 0.07
+        "positive_rate": 0.072
       },
       {
         "bin": "10-20",
-        "count": 420,
+        "count": 419,
         "mean_score": 14.4,
-        "positive_rate": 0.15
+        "positive_rate": 0.148
       },
       {
         "bin": "20-30",
-        "count": 184,
+        "count": 185,
         "mean_score": 24.8,
-        "positive_rate": 0.266
+        "positive_rate": 0.27
       },
       {
         "bin": "30-40",
@@ -45,19 +45,19 @@
       },
       {
         "bin": "40-50",
-        "count": 10,
-        "mean_score": 43.3,
-        "positive_rate": 0.1
+        "count": 9,
+        "mean_score": 42.9,
+        "positive_rate": 0
       },
       {
         "bin": "50-60",
-        "count": 242,
+        "count": 256,
         "mean_score": 51.7,
         "positive_rate": 0.996
       },
       {
         "bin": "60-70",
-        "count": 86,
+        "count": 72,
         "mean_score": 66.7,
         "positive_rate": 1
       },
@@ -93,12 +93,12 @@
       },
       {
         "threshold": 40.0,
-        "tp": 328,
+        "tp": 327,
         "fp": 10,
-        "fn": 161,
+        "fn": 162,
         "tn": 998,
         "precision": 0.97,
-        "recall": 0.671,
+        "recall": 0.669,
         "false_positive_rate": 0.01
       },
       {
@@ -113,12 +113,12 @@
       },
       {
         "threshold": 60.0,
-        "tp": 86,
+        "tp": 72,
         "fp": 0,
-        "fn": 403,
+        "fn": 417,
         "tn": 1008,
         "precision": 1.0,
-        "recall": 0.176,
+        "recall": 0.147,
         "false_positive_rate": 0.0
       }
     ]
@@ -141,16 +141,16 @@
     },
     "2025": {
       "count": 110,
-      "auc": 0.705,
-      "average_precision": 0.269,
+      "auc": 0.703,
+      "average_precision": 0.25,
       "threshold_40": {
         "threshold": 40.0,
-        "tp": 9,
+        "tp": 8,
         "fp": 10,
-        "fn": 101,
+        "fn": 102,
         "tn": 998,
-        "precision": 0.474,
-        "recall": 0.082,
+        "precision": 0.444,
+        "recall": 0.073,
         "false_positive_rate": 0.01
       }
     },
@@ -173,7 +173,7 @@
   "positives_by_attack_type": {
     "malicious_package": {
       "count": 455,
-      "mean_score": 45.0,
+      "mean_score": 44.5,
       "median_score": 51.7,
       "high_band": 327
     },
@@ -185,7 +185,7 @@
     },
     "worm": {
       "count": 31,
-      "mean_score": 17.5,
+      "mean_score": 16.9,
       "median_score": 17.9,
       "high_band": 0
     }
@@ -193,7 +193,7 @@
   "positives_by_priority": {
     "high": {
       "count": 489,
-      "mean_score": 43.1,
+      "mean_score": 42.7,
       "median_score": 51.7,
       "high_band": 327
     }
@@ -201,7 +201,7 @@
   "positives_by_system": {
     "npm": {
       "count": 482,
-      "mean_score": 43.4,
+      "mean_score": 43.0,
       "median_score": 51.7,
       "high_band": 326
     },
@@ -221,8 +221,8 @@
     },
     "npm": {
       "count": 500,
-      "mean_score": 12.3,
-      "median_score": 10.8,
+      "mean_score": 12.2,
+      "median_score": 10.7,
       "high_band": 0
     },
     "pypi": {

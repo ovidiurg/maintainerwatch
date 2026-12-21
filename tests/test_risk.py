@@ -54,7 +54,7 @@ def test_high_confidence_accepts_signal_evidence():
     }) is True
 
 
-def test_high_confidence_commit_anomaly_needs_new_author():
+def test_high_confidence_commit_signals_need_corroboration():
     burst_only = {
         "commit_anomaly": {
             "value": 1.0,
@@ -62,11 +62,18 @@ def test_high_confidence_commit_anomaly_needs_new_author():
         }
     }
     assert has_high_confidence(burst_only) is False
-    assert has_high_confidence({
+    new_author = {
         "commit_anomaly": {
             "value": 1.0,
             "evidence": {"new_author_share": 0.7, "new_author_value": 0.4},
         }
+    }
+    assert has_high_confidence(new_author) is False
+    assert has_high_confidence({"maintainer_continuity": _sig(0.9)}) is False
+    assert has_high_confidence({**new_author, "osv_risk": _sig(1.0)}) is True
+    assert has_high_confidence({
+        **new_author,
+        "publisher_change": _sig(0.5),
     }) is True
 
 

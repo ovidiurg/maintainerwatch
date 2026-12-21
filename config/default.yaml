@@ -47,7 +47,7 @@ automation_patterns:
   - '^github-actions'
   - 'no-reply@github\.com$'
 
-model_version: "0.5.3"
+model_version: "0.5.4"
 
 alerts:
   rules:

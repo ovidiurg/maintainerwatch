@@ -705,7 +705,8 @@ def test_transitive_fan_in_cycle(conn):
 
 def test_commit_anomaly_new_authors(conn):
     _add_package(conn)
-    _add_commit(conn, 600, "alice", "old-alice")
+    for index in range(10):
+        _add_commit(conn, 700 + index * 10, "alice", f"hist-{index}")
     for index in range(4):
         _add_commit(conn, 80 - index * 10, "alice", f"alice-{index}")
     for index in range(8):
@@ -718,13 +719,68 @@ def test_commit_anomaly_new_authors(conn):
 
 def test_commit_anomaly_burst(conn):
     _add_package(conn)
-    _add_commit(conn, 600, "alice", "old")
+    for index in range(10):
+        _add_commit(conn, 700 + index * 10, "alice", f"hist-{index}")
+    for index in range(5):
+        _add_commit(conn, 80 - index * 10, "carol", f"prev-{index}")
     for index in range(10):
         _add_commit(conn, 29 - index, "alice", f"recent-{index}")
     ev = commit_anomaly.compute(Context(conn=conn, system="npm", name="pkg"))
     assert ev.applicable is True
     assert ev.evidence["burst_value"] == 1.0
     assert ev.value == 1.0
+
+
+def test_commit_anomaly_requires_historical_baseline(conn):
+    _add_package(conn)
+    _add_commit(conn, 600, "alice", "old")
+    for index in range(8):
+        _add_commit(conn, 15 + index * 8, "bob", f"bob-{index}")
+    ev = commit_anomaly.compute(Context(conn=conn, system="npm", name="pkg"))
+    assert ev.applicable is False
+    assert ev.evidence["reason"] == "insufficient historical commit baseline"
+
+
+def test_commit_anomaly_ignores_automation_and_placeholders(conn):
+    _add_package(conn)
+    for index in range(10):
+        _add_commit(conn, 700 + index * 10, "alice", f"hist-{index}")
+    for index in range(5):
+        _add_commit(conn, 30 - index, "alice", f"recent-{index}")
+    for index in range(8):
+        _add_commit(conn, 20 - index, "dependabot[bot]", f"bot-{index}")
+    _add_commit(conn, 19, "admin@admin.example.org", "placeholder")
+    ctx = Context(
+        conn=conn, system="npm", name="pkg",
+        automation_patterns=[r"\[bot\]"],
+    )
+    ev = commit_anomaly.compute(ctx)
+    assert ev.value == 0.0
+    assert ev.evidence["ignored_authors"]["automation"] == 8
+    assert ev.evidence["ignored_authors"]["placeholder"] == 1
+
+
+def test_commit_anomaly_known_maintainer_is_not_new(conn):
+    _add_package(conn)
+    _add_maintainer(conn, "bob", system="npm")
+    for index in range(10):
+        _add_commit(conn, 700 + index * 10, "alice", f"hist-{index}")
+    for index in range(6):
+        _add_commit(conn, 20 - index, "bob", f"bob-{index}")
+    ev = commit_anomaly.compute(Context(conn=conn, system="npm", name="pkg"))
+    assert ev.value == 0.0
+
+
+def test_commit_anomaly_burst_needs_previous_baseline(conn):
+    _add_package(conn)
+    for index in range(10):
+        _add_commit(conn, 700 + index * 10, "alice", f"hist-{index}")
+    for index in range(10):
+        _add_commit(conn, 29 - index, "alice", f"recent-{index}")
+    ev = commit_anomaly.compute(Context(conn=conn, system="npm", name="pkg"))
+    assert ev.applicable is True
+    assert ev.evidence["burst_value"] == 0.0
+    assert ev.value == 0.0
 
 
 def test_commit_anomaly_short_history_not_applicable(conn):
@@ -790,6 +846,29 @@ def test_maintainer_continuity_single_maintainer(conn):
         _add_commit(conn, 30 - index, "alice", f"recent-{index}")
     ev = maintainer_continuity.compute(Context(conn=conn, system="npm", name="pkg"))
     assert ev.value == 0.3
+
+
+def test_maintainer_continuity_requires_historical_baseline(conn):
+    _add_package(conn)
+    for index in range(4):
+        _add_commit(conn, 500 - index * 20, "alice", f"old-{index}")
+    for index in range(8):
+        _add_commit(conn, 30 - index, "bob", f"new-{index}")
+    ev = maintainer_continuity.compute(Context(conn=conn, system="npm", name="pkg"))
+    assert ev.applicable is False
+    assert ev.evidence["reason"] == "insufficient historical commit baseline"
+
+
+def test_maintainer_continuity_known_maintainer_not_flagged(conn):
+    _add_package(conn)
+    _add_maintainer(conn, "bob", system="npm")
+    for index in range(10):
+        _add_commit(conn, 600 - index * 20, "alice", f"old-{index}")
+    for index in range(6):
+        _add_commit(conn, 30 - index, "bob", f"new-{index}")
+    ev = maintainer_continuity.compute(Context(conn=conn, system="npm", name="pkg"))
+    assert ev.value == 0.3
+    assert ev.evidence["reason"] == "single registered maintainer on a long-lived project"
 
 
 def test_signing_key_change(conn):
