@@ -88,21 +88,33 @@ runs:
           const results = (doc.runs && doc.runs[0] && doc.runs[0].results) || [];
           const relevant = results.filter(r => ['error', 'warning'].includes(r.level) && !(r.properties && r.properties.waived));
           const waived = results.filter(r => r.properties && r.properties.waived === true);
-          if (!relevant.length && !waived.length) return;
+          const comments = await github.paginate(github.rest.issues.listComments, {
+            owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number,
+          });
+          const existing = comments.filter(c => c.body && c.body.includes(marker));
+          if (!relevant.length && !waived.length) {
+            for (const comment of existing) {
+              await github.rest.issues.deleteComment({
+                owner: context.repo.owner, repo: context.repo.repo, comment_id: comment.id,
+              });
+            }
+            return;
+          }
           const lines = relevant.slice(0, 20).map(r => `- **${r.properties.confidence || 'unknown'}** ${r.message.text}`);
           const waivedLine = waived.length
             ? `\n\n${waived.length} finding(s) waived by \`.maintainerwatch/waivers.yml\`.`
             : '';
           const body = `${marker}\n### MaintainerWatch\n\n${relevant.length} risky changed package(s):\n\n${lines.join('\n')}${waivedLine}`;
-          const comments = await github.paginate(github.rest.issues.listComments, {
-            owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number,
-          });
-          const existing = comments.find(c => c.body && c.body.includes(marker));
-          if (existing) {
+          if (existing.length) {
             await github.rest.issues.updateComment({
               owner: context.repo.owner, repo: context.repo.repo,
-              comment_id: existing.id, body,
+              comment_id: existing[0].id, body,
             });
+            for (const comment of existing.slice(1)) {
+              await github.rest.issues.deleteComment({
+                owner: context.repo.owner, repo: context.repo.repo, comment_id: comment.id,
+              });
+            }
           } else {
             await github.rest.issues.createComment({
               owner: context.repo.owner, repo: context.repo.repo,

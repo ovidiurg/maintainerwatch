@@ -20,7 +20,8 @@ Required fields:
 
 - `system` and `name`
 - `reason`
-- `expires_at` (`YYYY-MM-DD` or ISO datetime)
+- `expires_at` (`YYYY-MM-DD` or ISO datetime; invalid dates are rejected when
+  the waiver file is loaded)
 
 Optional matching:
 

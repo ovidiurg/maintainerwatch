@@ -158,11 +158,14 @@ def _assemble_context(
     depsdev: dict[str, Any],
     scorecard: dict[str, Any],
 ) -> dict[str, Any]:
-    malicious = "MALICIOUS" in depsdev.get("finding_types", [])
+    finding_types = set(depsdev.get("finding_types") or [])
+    malicious = "MALICIOUS" in finding_types
+    vulnerable = "VULNERABLE" in finding_types
+    depsdev_advisory = malicious or vulnerable
     osv_affected = osv["status"] == "affected"
     if osv_affected or malicious:
         advisory = "confirmed"
-    elif osv["status"] == "not_affected" and depsdev["status"] == "findings":
+    elif osv["status"] == "not_affected" and depsdev_advisory:
         advisory = "conflict"
     elif osv["status"] in {"unknown"} or depsdev["status"] == "unknown":
         advisory = "unknown"
@@ -178,6 +181,8 @@ def _assemble_context(
         conflicts.append("OSV affected; deps.dev reports no findings")
     if not osv_affected and malicious:
         conflicts.append("deps.dev malicious; OSV does not confirm current version")
+    elif not osv_affected and vulnerable and osv["status"] == "not_affected":
+        conflicts.append("deps.dev vulnerable; OSV reports not affected")
 
     return {
         "system": system,

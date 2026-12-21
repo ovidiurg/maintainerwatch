@@ -16,6 +16,8 @@ The `Feedback intake` workflow runs when an issue title starts with
 - adds `false-positive` when the report mentions noise or a false positive;
 - adds `ci` for GitHub Action / pull-request reports;
 - adds `onboarding` for lookup, first-run or documentation friction;
+- reconciles those automatic labels on later edits (removes them if the edited
+  text no longer matches);
 - posts one acknowledgment with this process link;
 - does not close, assign, or promise a fix automatically.
 

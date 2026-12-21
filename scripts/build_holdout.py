@@ -105,6 +105,26 @@ def extract_labels(rows: list[dict], latest: dict[tuple[str, str], str]) -> list
     return list(selected.values())
 
 
+def freeze_snapshot(snapshot_db: Path, frozen_db: Path) -> None:
+    if snapshot_db.resolve() == frozen_db.resolve():
+        return
+    shutil.copy2(snapshot_db, frozen_db)
+
+
+def mark_manifest_frozen(out: Path, labels: int, controls: int) -> None:
+    manifest_path = out / "manifest.json"
+    if not manifest_path.exists():
+        return
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest.update({
+        "status": "frozen",
+        "frozen": True,
+        "labels": labels,
+        "controls": controls,
+    })
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot-db", required=True)
@@ -130,7 +150,7 @@ def main() -> None:
     data_dir = Path(args.data_dir)
     data_dir.mkdir(parents=True, exist_ok=True)
     frozen_db = data_dir / "maintainerwatch.sqlite"
-    shutil.copy2(args.snapshot_db, frozen_db)
+    freeze_snapshot(Path(args.snapshot_db), frozen_db)
 
     conn = sqlite3.connect(frozen_db)
     conn.row_factory = sqlite3.Row
@@ -214,6 +234,7 @@ def main() -> None:
         "guardrails": ["no leakage from v1-v5", "no osv_risk-only evaluation", "single candidate"],
         "frozen": True,
     }, indent=2) + "\n", encoding="utf-8")
+    mark_manifest_frozen(out, len(incidents), len(controls))
     print(json.dumps({"positives": len(incidents), "controls": len(controls), "out": str(out)}, indent=2))
 
 

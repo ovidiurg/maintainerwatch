@@ -25,6 +25,7 @@
     generatedAt: null,
     modelVersion: null,
     pending: null,
+    error: null,
   };
 
   const setStatus = (text) => {
@@ -42,6 +43,9 @@
   const hideResult = () => {
     result.hidden = true;
   };
+
+  const unavailableMessage = (message) =>
+    `Lookup index unavailable in this local copy (${message}). Use the published index from the release page.`;
 
   const render = (pkg) => {
     kicker.textContent = `${pkg.system} package`;
@@ -86,16 +90,20 @@
   };
 
   const lookup = (system, rawName, updateUrl = true) => {
-    if (!state.packages) {
-      state.pending = { system, name: rawName };
-      setStatus("Index is still loading…");
-      return;
-    }
-
     const name = String(rawName || "").trim();
     if (!name) {
-      hideResult();
+      if (state.packages) hideResult();
       setStatus("Enter a package name.");
+      return;
+    }
+    if (!state.packages) {
+      if (state.error) {
+        hideResult();
+        setStatus(unavailableMessage(state.error));
+        return;
+      }
+      state.pending = { system, name: rawName };
+      setStatus("Index is still loading…");
       return;
     }
 
@@ -156,7 +164,9 @@
       }
     })
     .catch((error) => {
+      state.error = error.message;
       submitButton.disabled = false;
-      setStatus(`Lookup index unavailable in this local copy (${error.message}). Use the published index from the release page.`);
+      hideResult();
+      setStatus(unavailableMessage(error.message));
     });
 })();

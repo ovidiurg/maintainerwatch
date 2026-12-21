@@ -61,7 +61,8 @@ With `comment: true`:
 - further pushes update that comment instead of creating another one;
 - only medium/high findings are included;
 - deleting the comment manually is safe; a later run creates a fresh one;
-- a run with no relevant findings does not add a new comment.
+- a run with no relevant findings removes an existing marker comment instead of
+  leaving stale findings; duplicate marker comments are cleaned up.
 
 Example:
 
