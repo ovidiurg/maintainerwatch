@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from datetime import date
 
+import pytest
+
 from mw.scan_diff import (
     PackageChange, apply_waivers, diff_maps, findings_for, load_index, load_waivers,
     lookup, parse_manifest, sarif, summary,
@@ -111,3 +113,17 @@ def test_waivers_apply_expire_and_fail_open(tmp_path):
     expired = apply_waivers(findings, load_waivers(path), today=date(3000, 1, 1))
     assert expired[0].get("waived") is not True
     assert summary(expired, 1)["matched_packages"] == 1
+
+
+def test_waiver_load_rejects_invalid_expiry(tmp_path):
+    path = tmp_path / "waivers.yml"
+    path.write_text(
+        "waivers:\n"
+        "  - system: npm\n"
+        "    name: pkg\n"
+        "    reason: reviewed\n"
+        "    expires_at: not-a-date\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="invalid waiver expires_at"):
+        load_waivers(path)

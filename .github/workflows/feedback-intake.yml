@@ -17,23 +17,32 @@ jobs:
           script: |
             const issue = context.payload.issue;
             const body = issue.body || '';
-            const labels = new Set(['feedback', 'needs-triage']);
-
-            if (/false[- ]?positive|noisy|noise/i.test(body)) {
-              labels.add('false-positive');
+            const autoLabels = {
+              'false-positive': /false[- ]?positive|noisy|noise/i,
+              'ci': /GitHub Action|pull request|scan-diff/i,
+              'onboarding': /lookup|onboarding|first 10 minutes|documentation/i,
+            };
+            const desired = new Set(['feedback', 'needs-triage']);
+            const current = new Set(
+              (issue.labels || []).map((label) => (typeof label === 'string' ? label : label.name))
+            );
+            for (const [name, pattern] of Object.entries(autoLabels)) {
+              if (pattern.test(body)) {
+                desired.add(name);
+              } else if (current.has(name)) {
+                await github.rest.issues.removeLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issue.number,
+                  name,
+                }).catch(() => {});
+              }
             }
-            if (/GitHub Action|pull request|scan-diff/i.test(body)) {
-              labels.add('ci');
-            }
-            if (/lookup|onboarding|first 10 minutes|documentation/i.test(body)) {
-              labels.add('onboarding');
-            }
-
             await github.rest.issues.addLabels({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: issue.number,
-              labels: [...labels],
+              labels: [...desired],
             });
 
             const marker = '<!-- maintainerwatch:feedback-ack -->';

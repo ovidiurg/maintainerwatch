@@ -19,3 +19,11 @@ def test_feedback_issue_form_and_intake_workflow_are_wired():
     assert "opened" in triggers["issues"]["types"]
     assert workflow["permissions"]["issues"] == "write"
     assert (ROOT / "docs/feedback.md").exists()
+
+
+def test_feedback_intake_reconciles_auto_labels():
+    workflow = yaml.safe_load((ROOT / ".github/workflows/feedback-intake.yml").read_text())
+    script = workflow["jobs"]["triage"]["steps"][0]["with"]["script"]
+    assert "removeLabel" in script
+    assert "autoLabels" in script
+    assert "needs-triage" in script

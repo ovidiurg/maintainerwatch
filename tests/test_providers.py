@@ -83,6 +83,58 @@ def test_bulk_context_matches_single_with_scorecard_history(tmp_path):
     conn.close()
 
 
+def _assemble(osv_status, finding_types):
+    return providers._assemble_context(
+        "npm",
+        "pkg",
+        "1.0.0",
+        {
+            "status": osv_status,
+            "score": 0.0,
+            "current_version": "1.0.0",
+            "advisories": [],
+            "reason": None,
+        },
+        {
+            "status": "findings" if finding_types else "none",
+            "score": 0.2 if finding_types else 0.0,
+            "version": "1.0.0",
+            "finding_types": finding_types,
+            "risks": [],
+            "findings": [{"type": name} for name in finding_types],
+        },
+        {
+            "status": "available",
+            "score": 5.0,
+            "risk_score": 0.2857,
+            "failed_checks": [],
+            "trend": {},
+        },
+    )
+
+
+def test_consensus_deprecated_finding_is_not_conflict():
+    result = _assemble("not_affected", ["DEPRECATED"])
+    assert result["consensus"]["advisory"] == "none"
+    assert result["consensus"]["conflicts"] == []
+
+
+def test_consensus_vulnerable_finding_conflicts_with_osv():
+    result = _assemble("not_affected", ["VULNERABLE"])
+    assert result["consensus"]["advisory"] == "conflict"
+    assert result["consensus"]["conflicts"] == [
+        "deps.dev vulnerable; OSV reports not affected"
+    ]
+
+
+def test_consensus_malicious_finding_confirms_and_records_conflict():
+    result = _assemble("not_affected", ["MALICIOUS"])
+    assert result["consensus"]["advisory"] == "confirmed"
+    assert result["consensus"]["conflicts"] == [
+        "deps.dev malicious; OSV does not confirm current version"
+    ]
+
+
 def test_provider_context_without_data_is_none(tmp_path):
     conn = db.connect(tmp_path / "providers-empty.sqlite")
     db.init_db(conn)

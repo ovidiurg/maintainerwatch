@@ -25,3 +25,12 @@ def test_public_package_lookup_assets_are_wired():
     assert "index.html#ci" in start
     assert (ROOT / "examples/github-action/.github/workflows/maintainerwatch.yml").exists()
     assert (ROOT / ".github/ISSUE_TEMPLATE/feedback.yml").exists()
+
+
+def test_lookup_handles_index_failure_and_empty_input():
+    script = (ROOT / "site/lookup.js").read_text(encoding="utf-8")
+    assert "error: null" in script
+    assert "state.error" in script
+    assert script.index('setStatus("Enter a package name.")') < script.index(
+        'setStatus("Index is still loading…")'
+    )

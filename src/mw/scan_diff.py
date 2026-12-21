@@ -221,6 +221,13 @@ def load_waivers(path: str | Path) -> list[dict]:
             raise ValueError("waiver requires a reason")
         if not item.get("expires_at"):
             raise ValueError("waiver requires expires_at")
+        try:
+            _waiver_date(item["expires_at"])
+        except (TypeError, ValueError) as exc:
+            raise ValueError(
+                f"invalid waiver expires_at for {item.get('system')}/{item.get('name')}: "
+                f"{item.get('expires_at')!r}"
+            ) from exc
         out.append(item)
     return out
 

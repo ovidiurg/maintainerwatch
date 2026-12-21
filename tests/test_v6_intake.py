@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,3 +64,29 @@ def test_holdout_skips_package_at_fixed_version():
         "affected": [_range_entry([{"introduced": "0"}, {"fixed": "0.0.1"}])],
     }]
     assert HOLDOUT.extract_labels(rows, {("npm", "pkg"): "0.0.1"}) == []
+
+
+def test_freeze_snapshot_allows_same_path(tmp_path):
+    db = tmp_path / "maintainerwatch.sqlite"
+    db.write_bytes(b"snapshot")
+    HOLDOUT.freeze_snapshot(db, db)
+    assert db.read_bytes() == b"snapshot"
+    dest = tmp_path / "copy.sqlite"
+    HOLDOUT.freeze_snapshot(db, dest)
+    assert dest.read_bytes() == b"snapshot"
+
+
+def test_build_holdout_marks_manifest_frozen(tmp_path):
+    out = tmp_path / "v6"
+    out.mkdir()
+    (out / "manifest.json").write_text(
+        json.dumps({"status": "awaiting_labels", "frozen": False}),
+        encoding="utf-8",
+    )
+    HOLDOUT.mark_manifest_frozen(out, 3, 9)
+    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["status"] == "frozen"
+    assert manifest["frozen"] is True
+    assert manifest["labels"] == 3
+    assert manifest["controls"] == 9
+    HOLDOUT.mark_manifest_frozen(tmp_path / "missing", 1, 1)
