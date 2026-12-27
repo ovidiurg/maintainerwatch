@@ -10,6 +10,7 @@ WINDOW_DAYS = 90
 NEW_AUTHOR_DAYS = 90
 MIN_COMMITS = 5
 MIN_HISTORY_COMMITS = 10
+MIN_HISTORY_RATIO = 0.1
 MIN_PREVIOUS_COMMITS = 5
 
 
@@ -38,22 +39,6 @@ def compute(ctx: Context) -> SignalEvidence:
             },
         )
 
-    historical = [
-        item for item in commits
-        if days_between(item[0], reference) > NEW_AUTHOR_DAYS
-    ]
-    if len(historical) < MIN_HISTORY_COMMITS:
-        return SignalEvidence(
-            value=0.0,
-            applicable=False,
-            evidence={
-                "reason": "insufficient historical commit baseline",
-                "historical_commits": len(historical),
-                "history_span_days": round(history_span, 1),
-                "ignored_authors": ignored,
-            },
-        )
-
     window = [
         item for item in commits
         if days_between(item[0], reference) <= WINDOW_DAYS
@@ -63,6 +48,26 @@ def compute(ctx: Context) -> SignalEvidence:
             value=0.0,
             applicable=False,
             evidence={"reason": "fewer than 5 commits in the last 90 days"},
+        )
+
+    historical = [
+        item for item in commits
+        if days_between(item[0], reference) > NEW_AUTHOR_DAYS
+    ]
+    if (
+        len(historical) < MIN_HISTORY_COMMITS
+        or len(historical) < len(window) * MIN_HISTORY_RATIO
+    ):
+        return SignalEvidence(
+            value=0.0,
+            applicable=False,
+            evidence={
+                "reason": "insufficient historical commit baseline",
+                "historical_commits": len(historical),
+                "recent_commits": len(window),
+                "history_span_days": round(history_span, 1),
+                "ignored_authors": ignored,
+            },
         )
 
     first_seen: dict[str, object] = {}

@@ -10,6 +10,7 @@ from .commit_history import load_author_commits
 MIN_COMMITS = 10
 MIN_SPAN_DAYS = 180
 MIN_HISTORY_COMMITS = 10
+MIN_HISTORY_RATIO = 0.1
 RECENT_DAYS = 90
 
 
@@ -44,12 +45,16 @@ def compute(ctx: Context) -> SignalEvidence:
         for when, author, is_maintainer in commits
         if days_between(when, reference) > RECENT_DAYS
     ]
-    if len(historical) < MIN_HISTORY_COMMITS:
+    if (
+        len(historical) < MIN_HISTORY_COMMITS
+        or len(historical) < len(recent) * MIN_HISTORY_RATIO
+    ):
         return SignalEvidence(
             value=0.0, applicable=False,
             evidence={
                 "reason": "insufficient historical commit baseline",
                 "historical_commits": len(historical),
+                "recent_commits": len(recent),
                 "span_days": round(span, 1),
                 "ignored_authors": ignored,
             },

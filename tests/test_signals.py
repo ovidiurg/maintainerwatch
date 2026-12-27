@@ -771,6 +771,17 @@ def test_commit_anomaly_known_maintainer_is_not_new(conn):
     assert ev.value == 0.0
 
 
+def test_commit_anomaly_rejects_truncated_history_ratio(conn):
+    _add_package(conn)
+    for index in range(10):
+        _add_commit(conn, 700 + index * 10, "alice", f"hist-{index}")
+    for index in range(120):
+        _add_commit(conn, 1 + index % 80, "alice", f"recent-{index}")
+    ev = commit_anomaly.compute(Context(conn=conn, system="npm", name="pkg"))
+    assert ev.applicable is False
+    assert ev.evidence["reason"] == "insufficient historical commit baseline"
+
+
 def test_commit_anomaly_burst_needs_previous_baseline(conn):
     _add_package(conn)
     for index in range(10):
@@ -854,6 +865,17 @@ def test_maintainer_continuity_requires_historical_baseline(conn):
         _add_commit(conn, 500 - index * 20, "alice", f"old-{index}")
     for index in range(8):
         _add_commit(conn, 30 - index, "bob", f"new-{index}")
+    ev = maintainer_continuity.compute(Context(conn=conn, system="npm", name="pkg"))
+    assert ev.applicable is False
+    assert ev.evidence["reason"] == "insufficient historical commit baseline"
+
+
+def test_maintainer_continuity_rejects_truncated_history_ratio(conn):
+    _add_package(conn)
+    for index in range(10):
+        _add_commit(conn, 600 - index * 20, "alice", f"old-{index}")
+    for index in range(120):
+        _add_commit(conn, 1 + index % 80, "alice", f"recent-{index}")
     ev = maintainer_continuity.compute(Context(conn=conn, system="npm", name="pkg"))
     assert ev.applicable is False
     assert ev.evidence["reason"] == "insufficient historical commit baseline"
