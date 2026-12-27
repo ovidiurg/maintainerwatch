@@ -26,15 +26,13 @@ Key facts:
 - `src/mw/data/default.yaml` is tracked package data and must stay identical to
   `config/default.yaml`. The repository ignores only root `/data/`, not package
   data under `src/mw/data/`. `tests/test_versions.py` enforces this.
-- Current checks: **243 tests**, coverage **79.30%**, CI green on Python 3.11–3.13; Docker smoke
+- Current checks: **244 tests**, coverage **79.30%**, CI green on Python 3.11–3.13; Docker smoke
   runs on relevant pull requests and on explicit manual dispatch only.
 - The project is dual-use: do not publish ranked target lists or maintainer
   dossiers; see the security/privacy sections in `README.md` and `docs/gdpr.md`.
-- Current local baseline (21 Dec 2026): 20,594 packages (9,555 npm, 7,650 PyPI,
-  2,650 crates, 601 Maven, 138 GitHub), app 0.4.24, model 0.5.4. Published
-  `snapshot-20261215` is still model 0.5.3 (20 high / 7,177 medium / 13,397
-  low); the local enriched DB rescored with 0.5.4 has 17 high / 7,193 medium /
-  13,384 low.
+- Current local and published baseline (27 Dec 2026, `snapshot-20261227`):
+  20,594 packages (9,555 npm, 7,650 PyPI, 2,650 crates, 601 Maven, 138 GitHub),
+  17 high / 7,193 medium / 13,384 low, app 0.4.24, model 0.5.4.
 
 ## Install
 

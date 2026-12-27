@@ -4,9 +4,9 @@ Dataset artifacts are published as GitHub Release assets, not committed to git.
 
 Current snapshot (see [changelog](changelog.md)):
 
-- `snapshot-20261215`
+- `snapshot-20261227`
 - 20,594 scored packages
-- model `0.5.3`
+- model `0.5.4`
 - JSON with normalized `provider_context`
 - Parquet, CSV, SPDX, CycloneDX, OSV, HTML report
 - compact CI index and checksums

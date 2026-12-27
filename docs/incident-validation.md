@@ -26,15 +26,15 @@ not proof of compromise, and a low score is a miss to be reported honestly.
 | rc | npm/rc | 2021-11-14 | 0.00 | 0.00 | 0.30 | – | 8.2 | low | publisher_change, release_anomaly, signing_gap |
 | tukaani-project/xz | github/tukaani-project/xz | 2024-02-23 | – | 0.12 | – | 0.67 | 44.8 | medium | release_anomaly, commit_anomaly |
 | eslint-config-prettier | npm/eslint-config-prettier | 2025-07-17 | 0.50 | 0.70 | 0.60 | – | 56.4 | high | publisher_change, release_anomaly, signing_gap |
-| eslint-plugin-prettier | npm/eslint-plugin-prettier | 2025-07-17 | 0.00 | 0.00 | 0.00 | – | 0.0 | low | publisher_change, release_anomaly, signing_gap |
+| eslint-plugin-prettier | npm/eslint-plugin-prettier | 2025-07-17 | 0.00 | 0.00 | 0.00 | 0.14 | 3.1 | low | publisher_change, release_anomaly, signing_gap, commit_anomaly |
 | is | npm/is | 2025-07-17 | 0.00 | 0.80 | 0.30 | – | 22.7 | low | publisher_change, release_anomaly, signing_gap |
 | got-fetch | npm/got-fetch | 2025-07-17 | 0.00 | 0.14 | – | – | 3.5 | low | publisher_change, release_anomaly |
-| synckit | npm/synckit | 2025-07-17 | 0.00 | 0.70 | 0.40 | – | 23.6 | low | publisher_change, release_anomaly, signing_gap |
-| @pkgr/core | npm/@pkgr/core | 2025-07-17 | 0.00 | 0.70 | 0.00 | – | 12.7 | low | publisher_change, release_anomaly, signing_gap |
+| synckit | npm/synckit | 2025-07-17 | 0.00 | 0.70 | 0.40 | 0.00 | 18.6 | low | publisher_change, release_anomaly, signing_gap, commit_anomaly |
+| @pkgr/core | npm/@pkgr/core | 2025-07-17 | 0.00 | 0.70 | 0.00 | 0.00 | 10.0 | low | publisher_change, release_anomaly, signing_gap, commit_anomaly |
 | napi-postinstall | npm/napi-postinstall | 2025-07-17 | 0.00 | 0.23 | 0.00 | – | 15.9 | low | publisher_change, release_anomaly, signing_gap, package_age |
 | reviewdog/action-setup | github/reviewdog/action-setup | 2025-03-10 | – | 0.00 | – | – | 0.0 | low | release_anomaly |
 | keyv | npm/keyv | 2026-08-03 | 0.00 | 0.00 | 0.60 | – | 16.4 | low | publisher_change, release_anomaly, signing_gap |
-| file-entry-cache | npm/file-entry-cache | 2026-08-03 | 0.00 | 0.09 | 0.80 | – | 23.5 | low | publisher_change, release_anomaly, signing_gap |
+| file-entry-cache | npm/file-entry-cache | 2026-08-03 | 0.00 | 0.09 | 0.80 | 0.00 | 18.5 | low | publisher_change, release_anomaly, signing_gap, commit_anomaly |
 
 ## Metrics
 
@@ -73,15 +73,15 @@ to treat this as a production threshold.
 - **rc** (2021-11-14): Compromised maintainer account; malicious rc releases. replay=8.2 (low), signals=publisher_change, release_anomaly, signing_gap.
 - **tukaani-project/xz** (2024-02-23): Maintainer/commit-level backdoor; release-only signals are expected to miss it. replay=44.8 (medium), signals=release_anomaly, commit_anomaly.
 - **eslint-config-prettier** (2025-07-17): npnjs.com phishing campaign; malicious releases published through a compromised maintainer. replay=56.4 (high), signals=publisher_change, release_anomaly, signing_gap.
-- **eslint-plugin-prettier** (2025-07-17): Same npnjs.com campaign; companion package with malicious releases. replay=0.0 (low), signals=publisher_change, release_anomaly, signing_gap.
+- **eslint-plugin-prettier** (2025-07-17): Same npnjs.com campaign; companion package with malicious releases. replay=3.1 (low), signals=publisher_change, release_anomaly, signing_gap, commit_anomaly.
 - **is** (2025-07-17): Maintainer phishing campaign; Scavenger malware shipped through the is package. replay=22.7 (low), signals=publisher_change, release_anomaly, signing_gap.
 - **got-fetch** (2025-07-17): Maintainer phishing campaign; Pycoon stealer in rogue releases. replay=3.5 (low), signals=publisher_change, release_anomaly.
-- **synckit** (2025-07-17): Maintainer phishing campaign; malicious release without a matching source change. replay=23.6 (low), signals=publisher_change, release_anomaly, signing_gap.
-- **@pkgr/core** (2025-07-17): Maintainer phishing campaign; Scavenger payload in a rogue release. replay=12.7 (low), signals=publisher_change, release_anomaly, signing_gap.
+- **synckit** (2025-07-17): Maintainer phishing campaign; malicious release without a matching source change. replay=18.6 (low), signals=publisher_change, release_anomaly, signing_gap, commit_anomaly.
+- **@pkgr/core** (2025-07-17): Maintainer phishing campaign; Scavenger payload in a rogue release. replay=10.0 (low), signals=publisher_change, release_anomaly, signing_gap, commit_anomaly.
 - **napi-postinstall** (2025-07-17): Maintainer phishing campaign; install path executed attacker-controlled code. replay=15.9 (low), signals=publisher_change, release_anomaly, signing_gap, package_age.
 - **reviewdog/action-setup** (2025-03-10): Compromised contributor token used to publish malicious GitHub Action releases. replay=0.0 (low), signals=release_anomaly.
 - **keyv** (2026-08-03): jaredwray account takeover; ChainDrop preinstall credential harvester. replay=16.4 (low), signals=publisher_change, release_anomaly, signing_gap.
-- **file-entry-cache** (2026-08-03): Same ChainDrop worm campaign in the jaredwray package family. replay=23.5 (low), signals=publisher_change, release_anomaly, signing_gap.
+- **file-entry-cache** (2026-08-03): Same ChainDrop worm campaign in the jaredwray package family. replay=18.5 (low), signals=publisher_change, release_anomaly, signing_gap, commit_anomaly.
 
 ## Limitations
 
