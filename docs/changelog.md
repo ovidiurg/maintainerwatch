@@ -3,6 +3,39 @@
 Public data/model/index changes for MaintainerWatch. The dataset is a research
 preview, not a live malware verdict feed.
 
+## 2026-12-27
+
+### Dataset and model
+
+- Published `snapshot-20261227`: **20,594 scored packages**
+  - 9,555 npm, 7,650 PyPI, 2,650 crates, 601 Maven, 138 GitHub
+- Model **0.5.4**; app **0.4.24**
+- 2,586,167 versions, 3,109,461 commits, 42,450 maintainers, 12,508 OSV
+  records, 73,742 dependency edges, 44,970 identity links
+- Context: 17,950 repo stats, 20,435 deps.dev impact rows, 20,448 findings,
+  13,939 Scorecard observations
+- Risk bands: **17 high, 7,193 medium, 13,384 low**
+- 12 high-band packages are MAL/deps.dev-confirmed; five remain review cases
+  (`@cloudbase/wx-cloud-client-sdk`, `pgpass`, `paste`, `bincode`,
+  `@apideck/better-ajv-errors`)
+- Model 0.5.4 cleans `commit_anomaly` and `maintainer_continuity`: filters
+  automation/placeholder authors, resolves identity links, requires a
+  historical commit baseline (>=10 commits and >=10% of recent commits),
+  ignores registered maintainers, and requires prior-window commits for burst;
+  commit/continuity no longer grant the high band alone
+- `loro`, `p-shells` and `psycopg-c` left the high band; validation is stable
+  (v1 AUC 0.875 / AP 0.854, v2 AUC 0.891 / AP 0.877)
+- Provider consensus conflict states now require deps.dev MALICIOUS/VULNERABLE
+  findings; OSV ranges are complete (0 missing)
+
+### Index, Pages and docs
+
+- Compact index: `maintainerwatch-index.json` (20,594 records, model 0.5.4);
+  checksum `7081c0520a743878cc1098fd00e2b23d8b4fcabca3fba43f6c563d2cd6f81daf`
+- Demo database rebuilt: 2,016 packages
+- Pages FAQ and objection-handling page published (`site/faq.html`)
+- High-band review refreshed to 12 confirmed + 5 review cases
+
 ## 2026-12-15
 
 ### Dataset and model
