@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MaintainerWatch FAQ and objection handling — what the research preview does, how accurate its signals are, and how to report false positives.">
+  <title>FAQ and objection handling — MaintainerWatch</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <nav>
+    <a class="brand" href="./">MaintainerWatch</a>
+    <div class="nav-links">
+      <a href="index.html#lookup">Check a package</a>
+      <a href="start.html">First 10 min</a>
+      <a href="index.html#ci">Add to CI</a>
+      <a href="faq.html">FAQ</a>
+      <a href="https://github.com/ovidiurg/maintainerwatch">GitHub</a>
+      <a href="https://github.com/sponsors/ovidiurg">Sponsor</a>
+    </div>
+  </nav>
+  <div class="hero-copy">
+    <p class="eyebrow">Research preview · FAQ and objection handling</p>
+    <h1>What it is, what it is not, and how to judge a result.</h1>
+    <p class="lede">
+      MaintainerWatch is an open, explainable triage aid for maintainer-level
+      supply-chain risk. It is not a malware detector, an automatic verdict, or
+      a ranked target list.
+    </p>
+    <div class="cta">
+      <a class="button primary" href="index.html#lookup">Check a package</a>
+      <a class="button" href="start.html">First 10 minutes</a>
+      <a class="button" href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/interpretation.md">How to read a result</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="what">
+    <h2>What MaintainerWatch is</h2>
+    <div class="grid two">
+      <article class="card">
+        <h3>Is it a malware detector?</h3>
+        <p>
+          No. It is a research-preview triage aid. High, medium and low bands
+          are review signals, not malware labels. A high score means “review
+          this”, and a low score is not proof of safety.
+        </p>
+      </article>
+      <article class="card">
+        <h3>What does it analyse?</h3>
+        <p>
+          Public registry and forge metadata, maintainer history, OSV,
+          deps.dev, OpenSSF Scorecard and bounded package archives. It never
+          executes package code in the analyst process; dynamic scans go to a
+          separate isolated worker.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Is this just another score?</h3>
+        <p>
+          The score is a weighted sum of applicable, explainable signals. Every
+          result carries signal values, evidence, coverage, provider context
+          and an <code>inputs_hash</code>; the compact index exposes the top
+          signals, and the full dataset and CLI expose the rest.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Why should I trust it?</h3>
+        <p>
+          The dataset and evaluation harness are reproducible, the methodology
+          and limitations are public, and the high band is reviewed manually.
+          The project does not make automatic accusations about maintainers or
+          packages and does not sell removal or early access.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section id="accuracy">
+    <h2>Accuracy, noise and false positives</h2>
+    <div class="grid two">
+      <article class="card">
+        <h3>Will it be noisy?</h3>
+        <p>
+          The model is a research preview, so some noise is expected. CI starts
+          advisory with <code>fail-on: none</code>, results can be waived with an
+          expiring, reasoned waiver, and false positives are triaged through the
+          public feedback flow. High-band precision is reviewed release by
+          release.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Why are some high-band packages not confirmed malware?</h3>
+        <p>
+          The high band can be driven by publisher changes, maintainer turnover
+          or vulnerability advisories. Review cases remain warnings, not
+          accusations; see the
+          <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/validation/high-band-review.md">high-band review</a>.
+        </p>
+      </article>
+      <article class="card">
+        <h3>How do you handle false positives?</h3>
+        <p>
+          Use the <a href="https://github.com/ovidiurg/maintainerwatch/issues/new?template=feedback.yml">feedback form</a>;
+          for CI, add an expiring waiver with a reason and ticket. See the
+          <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/feedback.md">feedback flow</a>
+          and <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/waivers.md">waivers</a>.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Why can commit history be noisy on active repositories?</h3>
+        <p>
+          GitHub commit samples are bounded to recent pages. A very active
+          repository can show only recent authors, making long-time contributors
+          look new. Model 0.5.4 filters automation and placeholder authors,
+          requires a historical commit baseline, checks registered maintainers,
+          and treats commit and continuity signals as supporting evidence only —
+          they cannot grant the high band alone.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section id="signals">
+    <h2>Signal interpretation</h2>
+    <div class="grid two">
+      <article class="card">
+        <h3>Can provenance be valid during an attack?</h3>
+        <p>
+          Yes. Provenance attests the build path — workflow, repository and
+          commit — not the legitimacy of the human identity controlling
+          publication. An attacker who controls a maintainer account, CI token,
+          release workflow or branch can publish a malicious artifact with valid
+          provenance. Treat provenance as build context, not proof of safety.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Does bus factor matter with AI-assisted development?</h3>
+        <p>
+          Yes, but the useful question is no longer “how many people write
+          code”, it is “how many people can control and answer for a release”.
+          AI agents can reduce knowledge concentration in code, but do not solve
+          real ownership: registry accounts, signing keys, CI/CD access, secrets,
+          advisory capacity and community relationship. Commit volume from one
+          operator can make <code>bus_factor</code> noisy; read it together with
+          <code>publisher_change</code>, <code>maintainer_continuity</code>,
+          signing/provenance, Scorecard and release history.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Why not full registry coverage?</h3>
+        <p>
+          MaintainerWatch is a sampled research preview, not a full mirror of
+          every registry. Coverage and limitations are explicit in the
+          methodology and snapshot metadata; the public index is a compact
+          snapshot of the scored dataset.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Is it a target list?</h3>
+        <p>
+          No. Risk ranking is dual-use, so ranked target lists, maintainer
+          dossiers, pay-to-remove and early vulnerability access are out of
+          scope. Do not publish target lists built from the dataset.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section id="usage">
+    <h2>Using the data</h2>
+    <div class="grid two">
+      <article class="card">
+        <h3>Can I use it in CI?</h3>
+        <p>
+          Yes. The GitHub Action runs advisory by default, checks only changed
+          dependency manifests against the compact index, and can post a sticky
+          summary comment and SARIF. See the
+          <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/pr-ci.md">PR/CI guide</a>.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Is the dataset live?</h3>
+        <p>
+          No. It is a dated snapshot with a public
+          <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/changelog.md">changelog</a>
+          and <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/dataset-releases.md">dataset releases</a>.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Does it store personal data?</h3>
+        <p>
+          Only public, role-related data. Emails are evidence links, not
+          contact lists. There is no social-media scraping, breach data,
+          email-registration check or default telemetry. See
+          <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/gdpr.md">privacy</a>.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Is it production-ready?</h3>
+        <p>
+          No. It is a research preview without an SLA. Start advisory, review
+          the output for your repositories, and see the limitations in the
+          <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/methodology.md">methodology</a>.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section id="more">
+    <h2>Go deeper</h2>
+    <div class="links">
+      <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/interpretation.md">How to read a result</a>
+      <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/methodology.md">Methodology</a>
+      <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/validation/high-band-review.md">High-band review</a>
+      <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/faq.md">FAQ markdown</a>
+      <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/changelog.md">Changelog</a>
+      <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/dataset-releases.md">Dataset releases</a>
+      <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/feedback.md">Feedback</a>
+      <a href="https://github.com/ovidiurg/maintainerwatch/blob/main/docs/waivers.md">CI waivers</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>MaintainerWatch · AGPL-3.0-or-later · <a href="index.html">Back to the project page</a></p>
+</footer>
+</body>
+</html>
