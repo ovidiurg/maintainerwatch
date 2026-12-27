@@ -13,7 +13,7 @@ premature HN/Reddit backlash.
 - [x] Public snapshot/index refreshed.
 - [ ] Five user interviews completed.
 - [ ] At least three design partners identified.
-- [ ] FAQ/objection-handling page published.
+- [x] FAQ/objection-handling page published (`site/faq.html`).
 - [ ] Monitoring capacity for the first 48 hours confirmed.
 
 ## Channels
