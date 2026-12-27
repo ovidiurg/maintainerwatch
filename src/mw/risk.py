@@ -5,8 +5,7 @@ from typing import Any
 from .impact import impact_tier
 
 HIGH_CONFIDENCE_SIGNALS = {
-    "publisher_change", "commit_anomaly", "osv_risk", "depsdev_findings",
-    "install_script", "maintainer_continuity",
+    "publisher_change", "osv_risk", "depsdev_findings", "install_script",
 }
 
 
@@ -20,24 +19,9 @@ def has_high_confidence(signals: dict, system: str | None = None) -> bool:
             if isinstance(signal, dict)
             else getattr(signal, "value", 0)
         )
-        if (
-            system in {"github", "maven"}
-            and name in {"publisher_change", "commit_anomaly"}
-        ):
-            # Release authors and GitHub commit samples are noisy on these
-            # ecosystems; require an advisory/content signal for high confidence.
-            continue
-        if name == "commit_anomaly":
-            evidence = (
-                signal.get("evidence") or {}
-                if isinstance(signal, dict)
-                else getattr(signal, "evidence", {}) or {}
-            )
-            if value >= 0.5 and (
-                float(evidence.get("new_author_share") or 0.0) >= 0.5
-                or float(evidence.get("new_author_value") or 0.0) >= 0.5
-            ):
-                return True
+        if system in {"github", "maven"} and name == "publisher_change":
+            # Release authors are noisy on these ecosystems; require an
+            # advisory/content signal for high confidence.
             continue
         if value >= 0.5:
             return True

@@ -461,9 +461,10 @@ falls back to `gh auth token` automatically. GitLab forges use `GITLAB_TOKEN`
   [docs/validation/high-band-review.md](docs/validation/high-band-review.md).
   They need review and are a precision warning, not malware labels.
   A same-author release burst had incorrectly promoted `crates/num_threads` to
-  high; the high-confidence gate now requires new-author evidence, so it is
-  medium at 51.4 (evidence-only). The malicious packages do not have
-  Sigstore/Rekor provenance, so validation is advisory-based.
+  high; the high-confidence gate now requires an advisory/content or
+  publisher-change signal, so it is medium. `commit_anomaly` and
+  `maintainer_continuity` are supporting evidence only. The malicious packages
+  do not have Sigstore/Rekor provenance, so validation is advisory-based.
 - Validation v2 sample: 328 of 489 known positives at threshold 40 (precision
   0.970, FPR 0.010); 327 at threshold 50. High-band precision is 1.0, but
   high-band recall is deliberately conservative; see
@@ -485,13 +486,13 @@ A weighted sum of applicable signals, normalised to 0–100, with an
 `inputs_hash` for reproducibility. Every signal stores its evidence.
 `mw scan` also reports `evidence_coverage`; low-coverage, hygiene-only scores
 are review candidates rather than confirmed high risk. High-band scores are
-reserved for packages with high-confidence behavioural/advisory evidence
-(`publisher_change`, `commit_anomaly`, `osv_risk`, `depsdev_findings`,
-`install_script`, `maintainer_continuity`); `commit_anomaly` also needs
-new-author evidence, so a same-author release burst alone does not grant the
-high band. On GitHub and Maven, publisher/commit changes alone do not qualify;
-an advisory/content signal is required. Other high numerical scores are kept at
-medium. Obscure low-adoption packages use a medium-capped unsigned
+reserved for packages with high-confidence advisory/content or publisher-change
+evidence (`publisher_change`, `osv_risk`, `depsdev_findings`,
+`install_script`). `commit_anomaly` and `maintainer_continuity` are supporting
+behavioural evidence only and cannot grant the high band alone. On GitHub and
+Maven, publisher changes alone do not qualify; an advisory/content signal is
+required. Other high numerical scores are kept at medium. Obscure
+low-adoption packages use a medium-capped unsigned
 baseline. `scan`/API also expose maintainer count,
 commit-author count/span, GuardDog findings and static content flags as context. Repository metadata (archived, owner
 type, stars/forks/issues), individual Scorecard checks and static tarball scan
