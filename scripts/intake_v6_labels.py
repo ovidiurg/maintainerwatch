@@ -44,6 +44,11 @@ def matches_current_version(entry: dict, system: str, package: str, version: str
     return affected(json.dumps([entry], sort_keys=True), system, package, version)
 
 
+def new_label_records(selected: list[dict], existing: list[dict]) -> list[dict]:
+    existing_ids = {str(item.get("id")) for item in existing if item.get("id")}
+    return [item for item in selected if str(item.get("id")) not in existing_ids]
+
+
 def download(url: str, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     request = urllib.request.Request(url, headers={"User-Agent": "MaintainerWatch/v6-intake"})
@@ -114,13 +119,17 @@ def main() -> None:
                         break
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    existing = load_jsonl(out)
+    added = new_label_records(selected, existing)
     out.write_text(
         "\n".join(json.dumps(record, sort_keys=True) for record in selected) + ("\n" if selected else ""),
         encoding="utf-8",
     )
     print(json.dumps({
         "since": since,
-        "new_current_state_labels": len(selected),
+        "new_current_state_labels": len(added),
+        "total_current_state_labels": len(selected),
+        "new_ids": sorted(str(item.get("id")) for item in added),
         "out": str(out),
     }, indent=2))
 
