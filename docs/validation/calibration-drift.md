@@ -1,6 +1,6 @@
 # Calibration drift
 
-Runs: **9**
+Runs: **10**
 
 | Generated | Candidate | Passed | v2 test AUC | PR-AUC | Th40 recall | Th40 FPR | High precision |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -13,12 +13,13 @@ Runs: **9**
 | 2026-12-07T03:00:04.313068+00:00 | 0.5.3 | True | 0.953 | 0.978 | 0.851 | 0.01 | 1.0 |
 | 2026-12-14T03:00:03.815900+00:00 | 0.5.3 | True | 0.953 | 0.978 | 0.851 | 0.01 | 1.0 |
 | 2026-12-21T03:00:04.057588+00:00 | 0.5.3 | True | 0.953 | 0.978 | 0.851 | 0.01 | 1.0 |
+| 2026-12-28T03:00:05.388743+00:00 | 0.5.4 | True | 0.953 | 0.977 | 0.851 | 0.01 | 1.0 |
 
 ## First → last deltas
 
 - `auc`: 0.0
-- `average_precision`: 0.0
-- `brier_score`: 0.0
+- `average_precision`: -0.001
+- `brier_score`: 0.0021
 - `threshold_40_recall`: 0.0
 - `threshold_40_fpr`: 0.0
 - `high_precision`: 0.0
