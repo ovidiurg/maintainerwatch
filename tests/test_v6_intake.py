@@ -66,6 +66,17 @@ def test_holdout_skips_package_at_fixed_version():
     assert HOLDOUT.extract_labels(rows, {("npm", "pkg"): "0.0.1"}) == []
 
 
+def test_new_label_records_reports_only_unseen_ids():
+    existing = [{"id": "MAL-2026-21427", "affected": []}]
+    selected = [
+        {"id": "MAL-2026-21427", "affected": []},
+        {"id": "MAL-2026-99999", "affected": []},
+    ]
+    added = INTAKE.new_label_records(selected, existing)
+    assert [item["id"] for item in added] == ["MAL-2026-99999"]
+    assert INTAKE.new_label_records(selected, []) == selected
+
+
 def test_freeze_snapshot_allows_same_path(tmp_path):
     db = tmp_path / "maintainerwatch.sqlite"
     db.write_bytes(b"snapshot")

@@ -7,5 +7,6 @@
   "source_db": "data/maintainerwatch.sqlite",
   "excluded_sets": ["v1", "v2", "v3", "v4", "v5", "historical"],
   "frozen": true,
-  "note": "Snapshot is frozen. No labels have been promoted yet because no unseen current-state positives were found in the 2026-11-16 OSV archive."
+  "candidate_labels": 1,
+  "note": "Snapshot is frozen. One current-state candidate (MAL-2026-21427 for npm/49-stream-deutsch-kino-johu) is pending as of 2026-12-28; labels are not promoted until at least 50 positives are available."
 }

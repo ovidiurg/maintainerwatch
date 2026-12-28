@@ -16,25 +16,29 @@ labels are frozen with `scripts/build_holdout.py`.
 ## Why labels are pending
 
 A fresh OSV dump on 2026-11-21 produced **zero** new current-state positives
-that were absent from the earlier validation sets. Publishing a holdout from
-the same labels would not be clean. The next v6 labels must come from a future
-OSV/advisory intake, after this snapshot date.
+that were absent from the earlier validation sets. Later MAL records are mostly
+for packages outside the frozen 16,526-package snapshot; the intake now also
+matches OSV `ranges` (not only explicit `affected[].versions`), which found one
+current-state candidate as of 2026-12-28. The holdout stays pending until at
+least 50 positives are collected.
 
 ## Weekly intake
 
 Cron runs every Monday at 05:30:
 
 ```bash
-.venv/bin/python scripts/intake_v6_labels.py >> logs/v6-intake.log 2>&1
+.venv/bin/python scripts/intake_v6_labels.py --refresh >> logs/v6-intake.log 2>&1
 ```
 
 It downloads the current OSV npm/PyPI archives, filters MAL advisories published
 after the frozen snapshot date, keeps only packages whose latest version is
-listed as affected, and excludes every package already used in v1–v5 or the
-historical cohort. It writes `data/validation-v6/new-osv-labels.jsonl` and does
-not compute or inspect model metrics.
+affected (explicit version list or OSV range), and excludes every package
+already used in v1–v5 or the historical cohort. It writes
+`data/validation-v6/new-osv-labels.jsonl` and does not compute or inspect model
+metrics. Output distinguishes newly added labels from the total candidate count.
 
-Current state: **0 new labels** as of 2026-11-21; the holdout remains
+Current state: **1 candidate, 0 new since 2026-12-07** (`MAL-2026-21427`,
+npm/49-stream-deutsch-kino-johu) as of 2026-12-28; the holdout remains
 `awaiting_labels`.
 
 ## Build command
